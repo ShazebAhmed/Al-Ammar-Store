@@ -13,6 +13,9 @@ export default function Header({ settings }) {
     wishlistCount,
   } = useStore();
   const path = usePathname() || "";
+  // Keep the customer-only quick links out of the separate Admin app's sign-in flow.
+  const showStoreMobileNav =
+    !path.startsWith("/auth") && !path.startsWith("/reset-password");
   // Signing in from a page comes back to it (the shop's home is the default).
   const signIn =
     path === "/" || path.startsWith("/auth")
@@ -27,7 +30,9 @@ export default function Header({ settings }) {
           with confidence
         </span>
       </div>
-      <header className="site-header">
+      <header
+        className={`site-header${showStoreMobileNav ? " store-header" : ""}`}
+      >
         <div className="container header-inner">
           <Link href="/" className="brand">
             <span className="brand-mark" aria-hidden="true">
@@ -108,6 +113,32 @@ export default function Header({ settings }) {
             </Link>
           </div>
         </div>
+        {showStoreMobileNav && (
+          <nav className="mobile-nav" aria-label="Quick shopping navigation">
+            <Link href="/" aria-current={path === "/" ? "page" : undefined}>
+              <Icon name="home" size={18} />
+              <span>Shop</span>
+            </Link>
+            <Link href="/#categories">
+              <Icon name="inventory_2" size={18} />
+              <span>Browse</span>
+            </Link>
+            <Link
+              href="/track"
+              aria-current={path === "/track" ? "page" : undefined}
+            >
+              <Icon name="local_shipping" size={18} />
+              <span>Track</span>
+            </Link>
+            <Link
+              href={currentUser ? "/account" : signIn}
+              aria-current={path === "/account" ? "page" : undefined}
+            >
+              <Icon name="person" size={18} />
+              <span>Account</span>
+            </Link>
+          </nav>
+        )}
       </header>
     </>
   );
