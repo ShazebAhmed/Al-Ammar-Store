@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useStore } from "./Providers";
 import Icon from "./Icon";
+import { ADMIN_HOST } from "@/lib/hosts";
 export default function Header({ settings }) {
   const {
     cartCount,
@@ -52,13 +53,13 @@ export default function Header({ settings }) {
           </nav>
           <div className="header-actions">
             {isAdmin && !inStoreApp && (
-              <Link
+              <a
                 className="icon-button"
-                href="/admin"
+                href={`https://${ADMIN_HOST}/admin`}
                 aria-label="Open store dashboard"
               >
                 <Icon name="dashboard" />
-              </Link>
+              </a>
             )}
             <Link
               className="account-link"
