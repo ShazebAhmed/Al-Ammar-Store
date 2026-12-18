@@ -60,6 +60,7 @@ export default function LiveSearch({
       <label className="catalogue-search">
         <Icon name="search" />
         <input
+          id="product-search"
           name="q"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
