@@ -25,7 +25,7 @@ export default async function HomePage({ searchParams }) {
   ]);
   const { products, count, ratings, unavailable } = result;
   const categories = categoryTabs(settings.categories, used, category);
-  const featured = products.find((p) => p.images?.[0]);
+  const featured = products.find((p) => p.stock > 0 && p.images?.[0]);
   function url(patch = {}) {
     const params = new URLSearchParams();
     const values = {
@@ -63,31 +63,28 @@ export default async function HomePage({ searchParams }) {
             <h1>
               Everyday finds.
               <br />
-              <em>Extraordinary</em>{" "}
-              {/* Hidden on narrow screens; the space above keeps the words apart. */}
-              <br />
-              little moments.
+              <em>Picked for you.</em>
             </h1>
             <p>
               {settings.tagline ||
-                "Good things for your home, your routine, and everything in between. All in one thoughtfully curated place."}
+                "Shop essentials for your home and daily routine. Order online and pay at your door."}
             </p>
             <Link
               href="#collection"
               className="stx-btn stx-btn-primary hero-cta"
             >
-              Explore the collection <Icon name="arrow_forward" />
+              Shop the collection <Icon name="arrow_forward" />
             </Link>
             <div className="hero-note">
               <span className="little-circle">
                 <Icon name="check" size={13} />
               </span>
-              Simple ordering. Cash on delivery.
+              We call to confirm your order.
             </div>
           </div>
           <div className={`hero-visual${featured ? " has-photo" : ""}`}>
             <div className="hero-orbit" />
-            <span className="hero-edition">THE EVERYDAY EDIT / 01</span>
+            <span className="hero-edition">AL-AMMAR COLLECTION</span>
             {featured ? (
               <>
                 <img
@@ -115,48 +112,39 @@ export default async function HomePage({ searchParams }) {
                 <div className="art-box box-one">
                   A<span>AL-AMMAR</span>
                 </div>
-                <div className="art-box box-two">
-                  Everyday.
-                  <br />
-                  Considered.
-                </div>
+                <div className="art-box box-two">Al-Ammar</div>
               </div>
             )}
-            <div className="hero-seal">
-              A LITTLE
-              <br />
-              <strong>better</strong>
-              <br />
-              EVERY DAY
-            </div>
           </div>
         </section>
       )}
-      <section className="trust-strip">
-        <div className="container trust-inner">
-          <div>
-            <Icon name="local_shipping" size={23} />
-            <span>
-              <strong>Delivered to your door</strong>
-              <small>{deliveryLine(settings)}</small>
-            </span>
+      {!filtered && page === 1 && (
+        <section className="trust-strip">
+          <div className="container trust-inner">
+            <div>
+              <Icon name="local_shipping" size={23} />
+              <span>
+                <strong>Delivered to your door</strong>
+                <small>{deliveryLine(settings)}</small>
+              </span>
+            </div>
+            <div>
+              <Icon name="account_balance_wallet" size={23} />
+              <span>
+                <strong>Pay when it arrives</strong>
+                <small>Cash on delivery available</small>
+              </span>
+            </div>
+            <Link href="/track" className="track-benefit">
+              <Icon name="list_alt" size={23} />
+              <span>
+                <strong>Track your order</strong>
+                <small>Check the latest status</small>
+              </span>
+            </Link>
           </div>
-          <div>
-            <Icon name="account_balance_wallet" size={23} />
-            <span>
-              <strong>Pay when it arrives</strong>
-              <small>Cash on delivery available</small>
-            </span>
-          </div>
-          <div>
-            <Icon name="call" size={23} />
-            <span>
-              <strong>A personal touch</strong>
-              <small>Phone confirmation before dispatch</small>
-            </span>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
       <section className="container collection" id="collection">
         <div className="section-heading">
           <div>
@@ -192,7 +180,29 @@ export default async function HomePage({ searchParams }) {
             </Link>
           ))}
         </div>
+        {(filtered || sort !== "newest") && (
+          <nav className="active-filters" aria-label="Active filters">
+            {q && (
+              <Link href={url({ q: "", page: "1" })} aria-label="Remove search">
+                “{q}” ×
+              </Link>
+            )}
+            {category !== "All" && (
+              <Link
+                href={url({ category: "All", page: "1" })}
+                aria-label="Remove category"
+              >
+                {category} ×
+              </Link>
+            )}
+            {stock && (
+              <Link href={url({ stock: "", page: "1" })}>In stock ×</Link>
+            )}
+            <Link href="/#collection">Reset all</Link>
+          </nav>
+        )}
         <AutoSubmitForm
+          key={url()}
           className="catalogue-toolbar"
           action="/#collection"
           method="get"

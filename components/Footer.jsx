@@ -19,7 +19,7 @@ export default function Footer({ settings }) {
           </div>
           <div>
             <div className="eyebrow">EXPLORE</div>
-            <Link href="/">Shop the collection</Link>
+            <Link href="/#collection">Shop the collection</Link>
             <Link href="/cart">Your basket</Link>
             <Link href="/wishlist">Your wishlist</Link>
             <Link href="/track">Track your order</Link>
@@ -57,7 +57,7 @@ export default function Footer({ settings }) {
             © {new Date().getFullYear()}{" "}
             {settings.storeName || "Al-Ammar Enterprises"}
           </span>
-          <span>Everyday essentials. Thoughtfully brought together.</span>
+          <a href="#main-content">Back to top ↑</a>
         </div>
       </div>
     </footer>

@@ -45,13 +45,23 @@ export default function Header({ settings }) {
             </span>
           </Link>
           <nav className="desktop-nav" aria-label="Main navigation">
-            <Link href="/" aria-current={path === "/" ? "page" : undefined}>
+            <Link
+              href="/#collection"
+              aria-current={path === "/" ? "page" : undefined}
+            >
               The collection
             </Link>
             <Link href="/#categories">Categories</Link>
-            <Link href="/#about">Our story</Link>
+            <Link href="/faq">Help</Link>
           </nav>
           <div className="header-actions">
+            <Link
+              className="shop-search"
+              href="/#product-search"
+              aria-label="Search products"
+            >
+              <Icon name="search" size={21} />
+            </Link>
             {isAdmin && !inStoreApp && (
               <a
                 className="icon-button"
