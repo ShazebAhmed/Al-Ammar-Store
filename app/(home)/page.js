@@ -83,31 +83,30 @@ export default async function HomePage({ searchParams }) {
             </div>
           </div>
           <div className={`hero-visual${featured ? " has-photo" : ""}`}>
-            <div className="hero-orbit" />
-            <span className="hero-edition">AL-AMMAR COLLECTION</span>
             {featured ? (
-              <>
-                <img
-                  className="hero-image"
-                  {...photo(featured.images[0], PHOTO_SIZES.hero)}
-                  alt={featured.name}
-                  fetchPriority="high"
-                />
-                <Link className="hero-product" href={`/product/${featured.id}`}>
-                  <div>
-                    <small>IN THE SPOTLIGHT</small>
-                    <strong>{featured.name}</strong>
-                    <span>
-                      {formatMoney(featured.price, settings.currencySymbol)}
-                    </span>
-                  </div>
-                  <span className="round-button">
-                    <Icon name="arrow_forward" />
+              <Link className="hero-product" href={`/product/${featured.id}`}>
+                <span className="hero-photo">
+                  <img
+                    className="hero-image"
+                    {...photo(featured.images[0], PHOTO_SIZES.hero)}
+                    alt=""
+                    fetchPriority="high"
+                  />
+                </span>
+                <span className="hero-caption">
+                  <strong>{featured.name}</strong>
+                  <span>
+                    {formatMoney(featured.price, settings.currencySymbol)}
                   </span>
-                </Link>
-              </>
+                  <span className="hero-arrow" aria-hidden="true">
+                    <Icon name="arrow_forward" size={18} />
+                  </span>
+                </span>
+              </Link>
             ) : (
               <div className="hero-empty-art" aria-hidden="true">
+                <div className="hero-orbit" />
+                <span className="hero-edition">AL-AMMAR COLLECTION</span>
                 <span className="art-circle" />
                 <div className="art-box box-one">
                   A<span>AL-AMMAR</span>

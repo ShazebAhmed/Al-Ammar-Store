@@ -421,48 +421,71 @@ h3 {
   letter-spacing: 0.18em;
   color: #566454;
 }
+.hero-product {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  background: #fffaf0;
+}
+.hero-product:focus-visible {
+  outline-offset: -5px;
+  outline-color: var(--accent-strong);
+}
+.hero-photo {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
 .hero-image {
   position: absolute;
-  width: 86%;
-  height: 76%;
-  object-fit: contain;
-  inset: 35px 7% auto;
-  mix-blend-mode: multiply;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.hero-product {
-  position: absolute;
-  bottom: 23px;
-  left: 24px;
-  right: 24px;
+.hero-caption {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  background: rgba(255, 255, 255, 0.93);
-  border: 1px solid #ffffffab;
-  backdrop-filter: blur(10px);
-  border-radius: 10px;
-  padding: 17px 18px;
+  gap: clamp(10px, 1.3vw, 18px);
+  padding: 14px clamp(14px, 2vw, 28px);
+  font-size: clamp(14px, 1.1vw, 17px);
+  color: var(--primary);
+  font-weight: 600;
 }
-.hero-product small {
-  font-size: 12px;
-  letter-spacing: 0.13em;
-  color: var(--ink-soft);
+.hero-caption strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+  font-size: 1.1em;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-.hero-product strong {
-  display: block;
-  font-size: 16px;
-  margin: 6px 0;
-}
-.hero-product span {
-  font-size: 15px;
-}
-.round-button {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
+.hero-arrow {
   display: grid;
   place-items: center;
+  background: var(--primary);
+  color: white;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.hero-product:hover .hero-arrow {
+  background: var(--primary-dark);
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+  .hero-image {
+    transition: transform 0.35s ease;
+  }
+  .hero-product:hover .hero-image {
+    transform: scale(1.025);
+  }
 }
 .hero-empty-art {
   position: absolute;
@@ -1996,15 +2019,6 @@ input[type="radio"] {
   .hero-note {
     font-size: 12px;
   }
-  .hero-product {
-    left: 12px;
-    right: 12px;
-    bottom: 12px;
-    padding: 12px;
-  }
-  .hero-product strong {
-    font-size: 15px;
-  }
   .trust-inner {
     gap: 14px;
     padding-block: 18px;
@@ -2256,13 +2270,6 @@ input[type="radio"] {
   .hero-visual {
     min-height: 335px;
     border-radius: 85px 10px 10px 10px;
-  }
-  .hero-image {
-    height: 78%;
-    inset: 10px 7% auto;
-  }
-  .hero-product {
-    padding: 14px;
   }
   .box-one {
     top: 80px;
@@ -3172,47 +3179,6 @@ input[type="radio"] {
   font-size: 13px;
   color: var(--accent-strong);
 }
-/* A product photo fills the whole hero frame, like a magazine cover, with a soft
-   shade at the bottom so the spotlight card stands out. */
-.hero-visual.has-photo {
-  background: #1f2a22;
-}
-.hero-visual.has-photo .hero-image {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  mix-blend-mode: normal;
-  transition: transform 1.2s ease;
-}
-.hero-visual.has-photo:hover .hero-image {
-  transform: scale(1.04);
-}
-.hero-visual.has-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(to top, rgba(12, 20, 14, 0.55), transparent 45%),
-    linear-gradient(to bottom, rgba(12, 20, 14, 0.35), transparent 25%);
-}
-.hero-visual.has-photo .hero-orbit {
-  display: none;
-}
-.hero-visual.has-photo .hero-edition {
-  color: rgba(255, 255, 255, 0.92);
-}
-.hero-visual.has-photo .hero-edition,
-.hero-visual.has-photo .hero-product {
-  z-index: 2;
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero-visual.has-photo .hero-image {
-    transition: none;
-  }
-}
-
 /* Photo system
    - Grids, cards and thumbnails fill a fixed frame (object-fit: cover), so every
      card lines up whatever the photo's shape.
@@ -5375,14 +5341,6 @@ input[type="radio"] {
   box-shadow: 0 22px 55px rgba(21, 45, 40, 0.1);
 }
 
-.hero-visual.has-photo .hero-image {
-  transition: transform 0.55s cubic-bezier(0.2, 0.75, 0.2, 1);
-}
-
-.hero-visual.has-photo:hover .hero-image {
-  transform: scale(1.025);
-}
-
 .trust-strip {
   border-color: #e0e6dc;
 }
@@ -5854,8 +5812,7 @@ input[type="radio"] {
   background: #dee8dd;
 }
 .section-heading h2,
-.hero-copy,
-.hero-product > div {
+.hero-copy {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -5927,7 +5884,7 @@ input[type="radio"] {
   min-height: 430px;
 }
 .hero .hero-visual.has-photo {
-  background: #f4f1ea;
+  min-height: clamp(310px, 86vw, 430px);
 }
 .hero-visual:not(.has-photo) .hero-edition {
   color: #594628;
@@ -5975,12 +5932,6 @@ input[type="radio"] {
   height: 38%;
   transform: rotate(8deg);
   background: linear-gradient(115deg, #fff9e9, #efddb9);
-}
-.hero-product strong {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 @media (max-width: 760px) {
   .store-home .hero {
