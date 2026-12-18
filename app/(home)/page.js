@@ -1,13 +1,12 @@
 import CatalogueRefresh from "@/components/CatalogueRefresh";
 import Link from "next/link";
 import { getSettings, getCatalogue, getUsedCategories } from "@/lib/catalogue";
-import { formatMoney, categoryTabs, deliveryLine } from "@/lib/format";
+import { categoryTabs, deliveryLine } from "@/lib/format";
 import Icon from "@/components/Icon";
 import ProductCard from "@/components/ProductCard";
 import AutoSubmitForm from "@/components/AutoSubmitForm";
 import LiveSearch from "@/components/LiveSearch";
 import { storeData, jsonLd } from "@/lib/seo";
-import { photo, PHOTO_SIZES } from "@/lib/photo";
 export const dynamic = "force-dynamic";
 // Filtered and sorted lists all point search engines at the main shop page.
 export const metadata = { alternates: { canonical: "/" } };
@@ -30,7 +29,6 @@ export default async function HomePage({ searchParams }) {
     filtered || unavailable ? used : products.map((p) => p.category),
     category,
   );
-  const featured = products.find((p) => p.stock > 0 && p.images?.[0]);
   function url(patch = {}) {
     const params = new URLSearchParams();
     const values = {
@@ -82,8 +80,7 @@ export default async function HomePage({ searchParams }) {
               {settings.storeName || "AL-AMMAR"}
             </span>
             <h1>
-              Everyday finds.
-              <br />
+              Everyday finds. <br />
               <em>Picked for you.</em>
             </h1>
             <p>
@@ -102,39 +99,6 @@ export default async function HomePage({ searchParams }) {
               </span>
               We call to confirm your order.
             </div>
-          </div>
-          <div className={`hero-visual${featured ? " has-photo" : ""}`}>
-            {featured ? (
-              <Link className="hero-product" href={`/product/${featured.id}`}>
-                <span className="hero-photo">
-                  <img
-                    className="hero-image"
-                    {...photo(featured.images[0], PHOTO_SIZES.hero)}
-                    alt=""
-                    fetchPriority="high"
-                  />
-                </span>
-                <span className="hero-caption">
-                  <strong>{featured.name}</strong>
-                  <span>
-                    {formatMoney(featured.price, settings.currencySymbol)}
-                  </span>
-                  <span className="hero-arrow" aria-hidden="true">
-                    <Icon name="arrow_forward" size={18} />
-                  </span>
-                </span>
-              </Link>
-            ) : (
-              <div className="hero-empty-art" aria-hidden="true">
-                <div className="hero-orbit" />
-                <span className="hero-edition">AL-AMMAR COLLECTION</span>
-                <span className="art-circle" />
-                <div className="art-box box-one">
-                  A<span>AL-AMMAR</span>
-                </div>
-                <div className="art-box box-two">Al-Ammar</div>
-              </div>
-            )}
           </div>
         </section>
       )}
