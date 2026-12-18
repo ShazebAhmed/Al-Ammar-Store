@@ -25,6 +25,7 @@ export default function ProductsTab({
   onEdit,
   onDelete,
 }) {
+  const [deleting, setDeleting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [search, setSearch] = useState("");
   const visible = products.filter((p) =>
@@ -148,9 +149,15 @@ export default function ProductsTab({
               {confirmDelete === p.id ? (
                 <div style={{ display: "flex", gap: 4 }}>
                   <button
+                    disabled={deleting}
                     onClick={async () => {
-                      await onDelete(p.id);
-                      setConfirmDelete(null);
+                      setDeleting(true);
+                      try {
+                        await onDelete(p.id);
+                      } finally {
+                        setDeleting(false);
+                        setConfirmDelete(null);
+                      }
                     }}
                     className="stx-btn"
                     style={{
@@ -160,9 +167,10 @@ export default function ProductsTab({
                       fontSize: ".78rem",
                     }}
                   >
-                    Confirm
+                    {deleting ? "Deleting…" : "Confirm"}
                   </button>
                   <button
+                    disabled={deleting}
                     onClick={() => setConfirmDelete(null)}
                     className="stx-btn stx-btn-outline"
                     style={{ padding: "6px 10px", fontSize: ".78rem" }}
@@ -172,6 +180,7 @@ export default function ProductsTab({
                 </div>
               ) : (
                 <button
+                  disabled={deleting}
                   aria-label={`Delete ${p.name}`}
                   onClick={() => setConfirmDelete(p.id)}
                   className="icon-button"

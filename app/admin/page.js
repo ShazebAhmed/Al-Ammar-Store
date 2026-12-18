@@ -275,13 +275,14 @@ export default function AdminPage() {
       alive = false;
     };
   }, [authReady, profileReady, isAdmin, supabase, revision]);
-  async function mutation(action, message) {
+  async function mutation(action, message, failureMessage) {
     try {
       await action();
       notify(message);
     } catch (e) {
       notify(
-        "The change was not saved. Please check your connection and try again.",
+        failureMessage ||
+          "The change was not saved. Please check your connection and try again.",
         "error",
       );
       throw e;
@@ -375,11 +376,24 @@ export default function AdminPage() {
     }, "Product saved");
   }
   async function deleteProduct(id) {
-    await mutation(async () => {
-      const { error } = await supabase.from("products").delete().eq("id", id);
-      if (error) throw error;
-      setProducts((list) => list.filter((p) => p.id !== id));
-    }, "Product deleted");
+    await mutation(
+      async () => {
+        const { data, error } = await supabase
+          .from("products")
+          .delete()
+          .eq("id", id)
+          .select("id")
+          .single();
+        if (error || data?.id !== id) {
+          setRevision((r) => r + 1);
+          throw error || new Error("Deletion not confirmed");
+        }
+        router.refresh();
+        setProducts((list) => list.filter((p) => p.id !== id));
+      },
+      "Product deleted",
+      "Deletion not confirmed. Refreshing products. If the item remains, check your admin access and try again.",
+    );
   }
   async function updateOrderStatus(id, status) {
     await mutation(async () => {

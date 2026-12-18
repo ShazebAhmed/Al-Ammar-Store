@@ -30,47 +30,69 @@ export default function LiveSearch({
   // Fetch search matches with debounce
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length < 2) {
+    if (
+      trimmed.length < 2 ||
+      !containerRef.current?.contains(document.activeElement)
+    ) {
       setResults([]);
       setLoading(false);
       return;
     }
 
+    const controller = new AbortController();
+    setResults([]);
     setLoading(true);
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`);
+        const res = await fetch(
+          `/api/search?q=${encodeURIComponent(trimmed)}`,
+          { signal: controller.signal, cache: "no-store" },
+        );
         if (res.ok) {
           const data = await res.json();
-          setResults(data.products || []);
-          setIsOpen(true);
+          if (!controller.signal.aborted) setResults(data.products || []);
         }
       } catch {
-        setResults([]);
+        if (!controller.signal.aborted) setIsOpen(false);
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) setLoading(false);
       }
     }, 200);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query]);
 
   return (
-    <div className="live-search-container" ref={containerRef}>
+    <div
+      className="live-search-container"
+      ref={containerRef}
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+          setIsOpen(false);
+      }}
+    >
       <label className="catalogue-search">
         <Icon name="search" />
         <input
           id="product-search"
           name="q"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          type="search"
+          maxLength={100}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setIsOpen(true);
+          }}
           onFocus={() => {
             if (results.length > 0) setIsOpen(true);
           }}
           onKeyDown={(e) => {
             if (e.key === "Escape") setIsOpen(false);
           }}
-          placeholder="Find something you’ll love…"
+          placeholder="Search items…"
           aria-label="Search products"
           autoComplete="off"
         />
@@ -86,11 +108,11 @@ export default function LiveSearch({
 
       {/* Instant Dropdown Preview */}
       {isOpen && query.trim().length >= 2 && (
-        <div className="live-search-dropdown" role="listbox">
+        <div className="live-search-dropdown" aria-label="Quick matches">
           {results.length > 0 ? (
             <>
               <div className="live-search-header">
-                <span>Matching Finds ({results.length})</span>
+                <span>Quick matches</span>
               </div>
               <div className="live-search-list">
                 {results.map((product) => (
@@ -134,13 +156,13 @@ export default function LiveSearch({
                 ))}
               </div>
               <div className="live-search-footer">
-                <button
-                  type="submit"
+                <Link
+                  href={`/?q=${encodeURIComponent(query.trim())}#collection`}
                   className="live-search-all-btn"
                   onClick={() => setIsOpen(false)}
                 >
                   View all results for &ldquo;{query}&rdquo; →
-                </button>
+                </Link>
               </div>
             </>
           ) : !loading ? (

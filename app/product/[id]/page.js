@@ -12,11 +12,7 @@ import { productData, jsonLd } from "@/lib/seo";
 
 import WishlistButton from "@/components/WishlistButton";
 
-export const revalidate = 60;
-// Pages are made on first visit and then cached, refreshed at most once a minute.
-export function generateStaticParams() {
-  return [];
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
