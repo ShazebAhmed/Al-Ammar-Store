@@ -1,3 +1,4 @@
+import CatalogueRefresh from "@/components/CatalogueRefresh";
 import Link from "next/link";
 import { getSettings, getCatalogue, getUsedCategories } from "@/lib/catalogue";
 import { formatMoney, categoryTabs, deliveryLine } from "@/lib/format";
@@ -7,7 +8,7 @@ import AutoSubmitForm from "@/components/AutoSubmitForm";
 import LiveSearch from "@/components/LiveSearch";
 import { storeData, jsonLd } from "@/lib/seo";
 import { photo, PHOTO_SIZES } from "@/lib/photo";
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 // Filtered and sorted lists all point search engines at the main shop page.
 export const metadata = { alternates: { canonical: "/" } };
 const text = (value) => (typeof value === "string" ? value : "");
@@ -17,14 +18,18 @@ export default async function HomePage({ searchParams }) {
   const q = text(sp?.q).trim().slice(0, 100);
   const sort = text(sp?.sort) || "newest";
   const stock = sp?.stock === "1";
-  const page = Math.min(10000, Math.max(1, parseInt(sp?.page, 10) || 1));
+  const filtered = category !== "All" || Boolean(q) || stock;
   const [settings, result, used] = await Promise.all([
     getSettings(),
-    getCatalogue({ category, q, sort, stock, page }),
-    getUsedCategories(),
+    getCatalogue({ category, q, sort, stock }),
+    filtered ? getUsedCategories() : null,
   ]);
   const { products, count, ratings, unavailable } = result;
-  const categories = categoryTabs(settings.categories, used, category);
+  const categories = categoryTabs(
+    settings.categories,
+    filtered || unavailable ? used : products.map((p) => p.category),
+    category,
+  );
   const featured = products.find((p) => p.stock > 0 && p.images?.[0]);
   function url(patch = {}) {
     const params = new URLSearchParams();
@@ -33,27 +38,43 @@ export default async function HomePage({ searchParams }) {
       q,
       sort,
       stock: stock ? "1" : "",
-      page: String(page),
       ...patch,
     };
     for (const [k, v] of Object.entries(values))
       if (
         v &&
         !(k === "category" && v === "All") &&
-        !(k === "page" && v === "1") &&
         !(k === "sort" && v === "newest")
       )
         params.set(k, v);
     return `/?${params.toString()}#collection`;
   }
-  const filtered = category !== "All" || q || stock;
+
   return (
     <main className="store-home">
+      <CatalogueRefresh />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(storeData(settings)) }}
       />
-      {!filtered && page === 1 && (
+      <div className="container">
+        <form
+          key={q}
+          className="store-search"
+          action="/#collection"
+          method="get"
+          role="search"
+        >
+          <LiveSearch
+            defaultValue={q}
+            currencySymbol={settings.currencySymbol}
+          />
+          <button className="filter-button" type="submit">
+            Search
+          </button>
+        </form>
+      </div>
+      {!filtered && (
         <section className="container hero">
           <div className="hero-copy">
             <span className="eyebrow">
@@ -117,7 +138,7 @@ export default async function HomePage({ searchParams }) {
           </div>
         </section>
       )}
-      {!filtered && page === 1 && (
+      {!filtered && (
         <section className="trust-strip">
           <div className="container trust-inner">
             <div>
@@ -159,7 +180,7 @@ export default async function HomePage({ searchParams }) {
           </div>
           {!unavailable && (
             <span className="collection-count">
-              {count} {count === 1 ? "find" : "finds"} to explore
+              {count} {count === 1 ? "product" : "products"}
             </span>
           )}
         </div>
@@ -171,7 +192,7 @@ export default async function HomePage({ searchParams }) {
           {categories.map((cat) => (
             <Link
               key={cat}
-              href={url({ category: cat, page: "1" })}
+              href={url({ category: cat })}
               className={category === cat ? "active" : ""}
               aria-current={category === cat ? "page" : undefined}
             >
@@ -182,21 +203,19 @@ export default async function HomePage({ searchParams }) {
         {(filtered || sort !== "newest") && (
           <nav className="active-filters" aria-label="Active filters">
             {q && (
-              <Link href={url({ q: "", page: "1" })} aria-label="Remove search">
+              <Link href={url({ q: "" })} aria-label="Remove search">
                 “{q}” ×
               </Link>
             )}
             {category !== "All" && (
               <Link
-                href={url({ category: "All", page: "1" })}
+                href={url({ category: "All" })}
                 aria-label="Remove category"
               >
                 {category} ×
               </Link>
             )}
-            {stock && (
-              <Link href={url({ stock: "", page: "1" })}>In stock ×</Link>
-            )}
+            {stock && <Link href={url({ stock: "" })}>In stock ×</Link>}
             <Link href="/#collection">Reset all</Link>
           </nav>
         )}
@@ -207,10 +226,7 @@ export default async function HomePage({ searchParams }) {
           method="get"
         >
           <input type="hidden" name="category" value={category} />
-          <LiveSearch
-            defaultValue={q}
-            currencySymbol={settings.currencySymbol}
-          />
+          <input type="hidden" name="q" value={q} />
           <label className="stock-toggle">
             <input
               type="checkbox"
@@ -235,9 +251,9 @@ export default async function HomePage({ searchParams }) {
               <option value="name">Name: A to Z</option>
             </select>
           </label>
-          <button className="filter-button" type="submit">
-            <Icon name="search" size={16} /> Search
-          </button>
+          <noscript>
+            <button type="submit">Apply filters</button>
+          </noscript>
         </AutoSubmitForm>
         {unavailable ? (
           <div className="empty-state">
@@ -263,19 +279,9 @@ export default async function HomePage({ searchParams }) {
                 />
               ))}
             </div>
-            {count > 12 && (
-              <nav className="pagination" aria-label="Catalogue pages">
-                {page > 1 && (
-                  <Link href={url({ page: String(page - 1) })}>← Previous</Link>
-                )}
-                <span>
-                  Page {page} of {Math.ceil(count / 12)}
-                </span>
-                {page * 12 < count && (
-                  <Link href={url({ page: String(page + 1) })}>Next →</Link>
-                )}
-              </nav>
-            )}
+            <a className="catalogue-return" href="#product-search">
+              Search products ↑
+            </a>
           </>
         ) : (
           <div className="empty-state">
@@ -290,7 +296,7 @@ export default async function HomePage({ searchParams }) {
                 ? "Try a different search or explore the full collection."
                 : "Our shelves are being prepared. Come back soon to discover the collection."}
             </p>
-            {(filtered || page > 1) && (
+            {filtered && (
               <Link className="stx-btn stx-btn-outline" href="/#collection">
                 View all products
               </Link>
